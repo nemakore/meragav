@@ -1,0 +1,5 @@
+node_modules/
+dist-blogger/
+.firebase/
+*.log
+.DS_Store
