@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Smartphone, X } from 'lucide-react';
-import { isRunningAsInstalledPWA } from '../utils/pwa';
+import {
+  isRunningAsInstalledPWA,
+  subscribeToInstallPrompt,
+  triggerNativeInstallPrompt,
+} from '../utils/pwa';
 
 const DISMISS_KEY = 'meragav_install_popup_dismissed_at';
 const DISMISS_HOURS = 24;
 
 export default function InstallAppBanner() {
   const [visible, setVisible] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showManualHint, setShowManualHint] = useState(false);
 
   useEffect(() => {
@@ -18,22 +21,17 @@ export default function InstallAppBanner() {
       return;
     }
 
-    // Listen for the browser's native install prompt on ANY domain (Blogger or GitHub Pages)
-    const onPrompt = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setShowManualHint(false);
-      setVisible(true);
-    };
-    const onInstalled = () => {
-      setVisible(false);
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', onPrompt);
+    const unsub = subscribeToInstallPrompt((prompt) => {
+      if (prompt) {
+        setShowManualHint(false);
+        setVisible(true);
+      }
+    });
+    const onInstalled = () => setVisible(false);
     window.addEventListener('appinstalled', onInstalled);
+
     return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
+      unsub();
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
@@ -44,14 +42,12 @@ export default function InstallAppBanner() {
   };
 
   const handleInstall = async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
+    const result = await triggerNativeInstallPrompt();
+    if (result.outcome === 'accepted') {
       setVisible(false);
-      return;
+    } else if (result.outcome === 'unavailable') {
+      setShowManualHint(true);
     }
-    setShowManualHint(true);
   };
 
   if (!visible) return null;
@@ -66,7 +62,7 @@ export default function InstallAppBanner() {
           <p className="text-xs font-extrabold text-slate-900">Install MeraGav App</p>
           <p className="text-[11px] text-slate-500 leading-tight">
             {showManualHint
-              ? 'Chrome Menu (⋮) → "Install app" ya "Add to Home screen" dabayein'
+              ? 'Chrome Menu (⋮) → "Install app" dabayein'
               : 'Add to home screen for fast, offline access'}
           </p>
         </div>

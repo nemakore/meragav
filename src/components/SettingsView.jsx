@@ -13,7 +13,11 @@ import {
   Upload,
 } from 'lucide-react';
 import { getT, LANGUAGES } from '../utils/i18n';
-import { isRunningAsInstalledPWA } from '../utils/pwa';
+import {
+  isRunningAsInstalledPWA,
+  subscribeToInstallPrompt,
+  triggerNativeInstallPrompt,
+} from '../utils/pwa';
 import { Cloud, CloudOff } from 'lucide-react';
 
 export default function SettingsView({
@@ -41,32 +45,34 @@ export default function SettingsView({
   const [syncKeyInput, setSyncKeyInput] = useState(cloudSyncKey || 'rampur-main');
   const [pushing, setPushing] = useState(false);
   const [savedMsg, setSavedMsg] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [installReady, setInstallReady] = useState(false);
+  const [installNote, setInstallNote] = useState('');
   const [isInstalled, setIsInstalled] = useState(() => isRunningAsInstalledPWA());
 
   useEffect(() => {
-    const onPrompt = (e) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
+    const unsub = subscribeToInstallPrompt((prompt) => {
+      setInstallReady(Boolean(prompt));
+    });
     const onInstalled = () => {
       setIsInstalled(true);
-      setDeferredPrompt(null);
+      setInstallReady(false);
+      setInstallNote('');
     };
-    window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
     return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
+      unsub();
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
   const handleInstallPWA = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') setIsInstalled(true);
-    setDeferredPrompt(null);
+    const result = await triggerNativeInstallPrompt();
+    if (result.outcome === 'accepted') {
+      setIsInstalled(true);
+      setInstallNote('');
+    } else if (result.outcome === 'unavailable') {
+      setInstallNote('Is browser me native install prompt available nahi hai. Chrome Menu (⋮) → "Install app" ya Safari Share → "Add to Home Screen" use karein.');
+    }
   };
 
   const handlePushCloud = async () => {
@@ -209,26 +215,26 @@ export default function SettingsView({
       </div>
 
       {/* Install as Mobile App (PWA) Card */}
-      <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-2xs">
+      <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-4 shadow-2xs space-y-2.5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <Smartphone className="h-5 w-5" />
             </span>
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                {isInstalled ? 'MeraGav App Installed ✓' : 'Install MeraGav as Mobile App (PWA)'}
+                {isInstalled ? 'MeraGav App Installed ✓' : 'MeraGav Mobile App'}
               </h3>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-slate-600">
                 {isInstalled
-                  ? 'Aap ab MeraGav ko full-screen native app mode me chala rahe hain.'
-                  : deferredPrompt
-                  ? 'Home screen par icon add karein — fast, full-screen aur offline-ready!'
-                  : 'Android Chrome: Menu (⋮) → "Add to Home screen". iPhone Safari: Share → "Add to Home Screen".'}
+                  ? 'Full-screen installed app active.'
+                  : installReady
+                  ? 'Ready to install — tap the button!'
+                  : 'Install MeraGav on your home screen.'}
               </p>
             </div>
           </div>
-          {!isInstalled && deferredPrompt && (
+          {!isInstalled && (
             <button
               type="button"
               onClick={handleInstallPWA}
@@ -239,6 +245,11 @@ export default function SettingsView({
             </button>
           )}
         </div>
+        {installNote && (
+          <p className="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-[11px] font-medium text-slate-700">
+            {installNote}
+          </p>
+        )}
       </div>
 
       {/* Firebase Online Cloud Sync Card */}
