@@ -11,6 +11,7 @@ import AuthScreen from './components/AuthScreen';
 import HouseModal from './components/HouseModal';
 import MemberModal from './components/MemberModal';
 import AadhaarViewerModal from './components/AadhaarViewerModal';
+import InstallAppBanner from './components/InstallAppBanner';
 import { generateId } from './utils/helpers';
 import { DEFAULT_VILLAGE_CONFIG, getInitialHouses, getInitialMembers } from './utils/sampleData';
 import {
@@ -596,6 +597,9 @@ export default function App() {
         house={aadhaarViewTarget?.house || null}
         onClose={() => setAadhaarViewTarget(null)}
       />
+
+      {/* Smart PWA Install Popup (Blogger -> GitHub PWA, Hosting -> Native Prompt) */}
+      <InstallAppBanner />
 
       {/* Toast Notification */}
       {toast && (
