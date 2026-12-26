@@ -1,5 +1,5 @@
 const CACHE_NAME = 'meragav-pwa-v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -46,6 +46,6 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match('/index.html')))
+      .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
   );
 });
