@@ -34,6 +34,10 @@ const xml = `<?xml version="1.0" encoding="UTF-8" ?>
   <meta content='yes' name='apple-mobile-web-app-capable'/>
   <meta content='default' name='apple-mobile-web-app-status-bar-style'/>
   <meta content='MeraGav' name='apple-mobile-web-app-title'/>
+  <link href='https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-192.png' rel='icon' sizes='192x192' type='image/png'/>
+  <link href='https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-192.png' rel='apple-touch-icon' sizes='192x192'/>
+  <link href='https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-512.png' rel='apple-touch-icon' sizes='512x512'/>
+  <link href='https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/manifest.cdn.webmanifest' rel='manifest'/>
   <title>MeraGav &#8212; Village Database Management System</title>
   <link href='https://fonts.googleapis.com' rel='preconnect'/>
   <link crossorigin='anonymous' href='https://fonts.gstatic.com' rel='preconnect'/>

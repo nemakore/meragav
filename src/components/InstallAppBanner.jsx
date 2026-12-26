@@ -4,13 +4,11 @@ import { isRunningAsInstalledPWA } from '../utils/pwa';
 
 const DISMISS_KEY = 'meragav_install_popup_dismissed_at';
 const DISMISS_HOURS = 24;
-const PWA_URL = 'https://nemakore.github.io/meragav/';
 
 export default function InstallAppBanner() {
   const [visible, setVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const isBlogger =
-    typeof window !== 'undefined' && window.location.hostname.endsWith('blogspot.com');
+  const [showManualHint, setShowManualHint] = useState(false);
 
   useEffect(() => {
     if (isRunningAsInstalledPWA()) return;
@@ -20,16 +18,11 @@ export default function InstallAppBanner() {
       return;
     }
 
-    // On Blogger, show the clean "Install Full PWA App" popup after a short delay
-    if (isBlogger) {
-      const timer = setTimeout(() => setVisible(true), 1200);
-      return () => clearTimeout(timer);
-    }
-
-    // On GitHub Pages / Hosting, listen for the browser's native install prompt
+    // Listen for the browser's native install prompt on ANY domain (Blogger or GitHub Pages)
     const onPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
+      setShowManualHint(false);
       setVisible(true);
     };
     const onInstalled = () => {
@@ -43,24 +36,22 @@ export default function InstallAppBanner() {
       window.removeEventListener('beforeinstallprompt', onPrompt);
       window.removeEventListener('appinstalled', onInstalled);
     };
-  }, [isBlogger]);
+  }, []);
 
   const handleDismiss = () => {
     setVisible(false);
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
   };
 
-  const handleAction = async () => {
-    if (isBlogger) {
-      window.open(PWA_URL, '_blank', 'noopener,noreferrer');
+  const handleInstall = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
       setVisible(false);
       return;
     }
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    setVisible(false);
+    setShowManualHint(true);
   };
 
   if (!visible) return null;
@@ -74,14 +65,14 @@ export default function InstallAppBanner() {
         <div className="min-w-0 flex-1">
           <p className="text-xs font-extrabold text-slate-900">Install MeraGav App</p>
           <p className="text-[11px] text-slate-500 leading-tight">
-            {isBlogger
-              ? 'Open full offline PWA & install on your phone!'
+            {showManualHint
+              ? 'Chrome Menu (⋮) → "Install app" ya "Add to Home screen" dabayein'
               : 'Add to home screen for fast, offline access'}
           </p>
         </div>
         <button
           type="button"
-          onClick={handleAction}
+          onClick={handleInstall}
           className="flex shrink-0 items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white shadow-xs transition active:scale-95 hover:bg-emerald-700 cursor-pointer"
         >
           <Download className="h-3.5 w-3.5" />

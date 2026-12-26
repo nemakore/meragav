@@ -1,0 +1,33 @@
+{
+  "id": "https://meragav-app.blogspot.com/",
+  "name": "MeraGav — Digital Village Register",
+  "short_name": "MeraGav",
+  "description": "House-wise village database for Gram Panchayat, ASHA workers, and Ration Centres.",
+  "start_url": "https://meragav-app.blogspot.com/",
+  "scope": "https://meragav-app.blogspot.com/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/gh/nemakore/meragav@main/public/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities", "government"]
+}
