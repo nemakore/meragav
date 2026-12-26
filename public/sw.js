@@ -1,5 +1,5 @@
-const CACHE_NAME = 'meragav-pwa-v1';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'meragav-pwa-v2';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
